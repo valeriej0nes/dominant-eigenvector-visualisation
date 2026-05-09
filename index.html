@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Power Method</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      window.MathJax = {
+        tex: {
+          inlineMath: [["\\(", "\\)"]],
+          displayMath: [["\\[", "\\]"]],
+        },
+        svg: { fontCache: "global" },
+      };
+    </script>
+    <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="graph-widget" aria-label="Animated coordinate graph">
+        <canvas id="powerCanvas"></canvas>
+        <div class="matrix-readout" aria-hidden="true">
+          <span id="matrixRow1">[2.00&nbsp;&nbsp;1.00]</span>
+          <span id="matrixRow2">[0.60&nbsp;&nbsp;1.20]</span>
+        </div>
+      </section>
+
+      <aside class="side-panel" aria-label="Power Method explanation and controls">
+        <section class="title-card" aria-label="App title">
+          <h1>Power Method Visualisation of the Dominant Eigenvector</h1>
+        </section>
+
+        <section class="explain-card" aria-label="What the visualisation means">
+          <p>
+            Given a matrix \(A \in \mathbb{R}^{2\times2}\) and an initial unit vector \(x^{(0)}\),
+            the Power Method generates the sequence.
+          </p>
+          <div class="equation">\[
+            x^{(k+1)}=\frac{Ax^{(k)}}{\|Ax^{(k)}\|}.
+          \]</div>
+          <p>
+            At each iteration, the current vector \(x^{(k)}\) (blue) is multiplied by the matrix
+            \(A\), producing the transformed vector \(Ax^{(k)}\) (pink). The result is then
+            normalised back onto the unit circle.
+          </p>
+          <p>
+            This visualiser chooses a random normalized starting vector so the method begins from a
+            generic direction rather than one specially aligned with an eigenvector. Currently it is set to
+            <span id="x0Value" class="inline-value">x0 = (...)</span>.
+          </p>
+          <p>
+            If \(A\) has a dominant eigenvalue \(\lambda_1\) satisfying
+          </p>
+          <div class="equation">\[
+            |\lambda_1| > |\lambda_2|,
+          \]</div>
+          <p>
+            then for almost every initial vector \(x^{(0)}\), the normalised iterates converge to
+            the eigenvector \(v_1\) associated with \(\lambda_1\). Geometrically, repeated
+            applications of \(A\) amplify the component of the vector in the dominant eigen-direction
+            while suppressing the others.
+          </p>
+          <p>
+            The dashed green line indicates the dominant eigenvector direction. The convergence speed
+            is governed by the ratio
+          </p>
+          <div class="equation">\[
+            \left|\frac{\lambda_2}{\lambda_1}\right|,
+          \]</div>
+          <p>
+            so smaller values produce faster alignment with the dominant eigenspace. The trail shows
+            the previous normalized iterates \(x^{(k)}\) on the unit circle.
+          </p>
+        </section>
+
+        <section class="control-card" aria-label="Matrix controls">
+          <section class="stats" aria-label="Live eigenvalue data">
+            <div>
+              <span>\(\lambda_1\)</span>
+              <strong id="lambda1">0.000</strong>
+            </div>
+            <div>
+              <span>\(\lambda_2\)</span>
+              <strong id="lambda2">0.000</strong>
+            </div>
+            <div>
+              <span>ratio</span>
+              <strong id="ratio">0.000</strong>
+            </div>
+            <div>
+              <span>iter</span>
+              <strong id="iteration">0</strong>
+            </div>
+          </section>
+
+          <section class="matrix-inputter" aria-label="Matrix A input">
+            <div class="section-label">Matrix \(A\)</div>
+            <div class="matrix-grid">
+              <label>
+                <span>\(A_{11}\)</span>
+                <input id="aInput" class="matrix-input" type="text" inputmode="decimal" value="2" />
+              </label>
+              <label>
+                <span>\(A_{12}\)</span>
+                <input id="bInput" class="matrix-input" type="text" inputmode="decimal" value="1" />
+              </label>
+              <label>
+                <span>\(A_{21}\)</span>
+                <input id="cInput" class="matrix-input" type="text" inputmode="decimal" value="0.6" />
+              </label>
+              <label>
+                <span>\(A_{22}\)</span>
+                <input id="dInput" class="matrix-input" type="text" inputmode="decimal" value="1.2" />
+              </label>
+            </div>
+          </section>
+
+          <label class="speed-control">
+            <span>Speed <strong id="speedValue">1.00x</strong></span>
+            <input id="speedSlider" type="range" min="0.25" max="2.5" value="1" step="0.01" />
+          </label>
+
+          <section class="button-row" aria-label="Actions">
+            <button id="playBtn" class="play-button" type="button" aria-pressed="true">Pause</button>
+            <button id="randomizeBtn" type="button">Randomize Matrix</button>
+            <button id="resetBtn" type="button">New \(x^{(0)}\)</button>
+          </section>
+
+          <section class="switch-panel" aria-label="Display toggles">
+            <label class="switch-row">
+              <input id="eigenToggle" type="checkbox" checked />
+              <span class="switch"></span>
+              <span>eigenvectors</span>
+            </label>
+            <label class="switch-row">
+              <input id="trailToggle" type="checkbox" checked />
+              <span class="switch"></span>
+              <span>trails</span>
+            </label>
+          </section>
+        </section>
+      </aside>
+
+      <footer class="site-footer">
+        <hr />
+        <p>
+          View my other projects at
+          <a href="https://valeriej0nes.github.io" target="_blank" rel="noopener noreferrer">valeriej0nes.github.io</a>
+        </p>
+      </footer>
+    </main>
+
+    <script src="script.js"></script>
+  </body>
+</html>
